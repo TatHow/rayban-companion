@@ -1,0 +1,463 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 77;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		A1000001300000000000A001 /* MWDATCore in Frameworks */ = {isa = PBXBuildFile; productRef = A1000101300000000000A001 /* MWDATCore */; };
+		A1000002300000000000A001 /* MWDATCamera in Frameworks */ = {isa = PBXBuildFile; productRef = A1000102300000000000A001 /* MWDATCamera */; };
+		A1000003300000000000A001 /* MWDATSpeech in Frameworks */ = {isa = PBXBuildFile; productRef = A1000103300000000000A001 /* MWDATSpeech */; };
+		A1000004300000000000A001 /* MWDATInputs in Frameworks */ = {isa = PBXBuildFile; productRef = A1000104300000000000A001 /* MWDATInputs */; };
+		A1000005300000000000A001 /* MWDATMockDevice in Frameworks */ = {isa = PBXBuildFile; productRef = A1000105300000000000A001 /* MWDATMockDevice */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		A1000201300000000000A001 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = A1000301300000000000A001 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = A1000401300000000000A001;
+			remoteInfo = RayBanCompanion;
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXFileReference section */
+		A1000501300000000000A001 /* RayBanCompanion.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = RayBanCompanion.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		A1000502300000000000A001 /* RayBanCompanionTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = RayBanCompanionTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		A1000503300000000000A001 /* RayBanCompanion-Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = "RayBanCompanion-Info.plist"; sourceTree = "<group>"; };
+		A1000504300000000000A001 /* RayBanCompanion.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = RayBanCompanion.entitlements; sourceTree = "<group>"; };
+/* End PBXFileReference section */
+
+/* Begin PBXFileSystemSynchronizedRootGroup section */
+		A1000601300000000000A001 /* RayBanCompanion */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = RayBanCompanion;
+			sourceTree = "<group>";
+		};
+		A1000602300000000000A001 /* RayBanCompanionTests */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = RayBanCompanionTests;
+			sourceTree = "<group>";
+		};
+/* End PBXFileSystemSynchronizedRootGroup section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		A1000701300000000000A001 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				A1000001300000000000A001 /* MWDATCore in Frameworks */,
+				A1000002300000000000A001 /* MWDATCamera in Frameworks */,
+				A1000003300000000000A001 /* MWDATSpeech in Frameworks */,
+				A1000004300000000000A001 /* MWDATInputs in Frameworks */,
+				A1000005300000000000A001 /* MWDATMockDevice in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		A1000702300000000000A001 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		A1000801300000000000A001 = {
+			isa = PBXGroup;
+			children = (
+				A1000601300000000000A001 /* RayBanCompanion */,
+				A1000602300000000000A001 /* RayBanCompanionTests */,
+				A1000503300000000000A001 /* RayBanCompanion-Info.plist */,
+				A1000504300000000000A001 /* RayBanCompanion.entitlements */,
+				A1000802300000000000A001 /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		A1000802300000000000A001 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				A1000501300000000000A001 /* RayBanCompanion.app */,
+				A1000502300000000000A001 /* RayBanCompanionTests.xctest */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		A1000401300000000000A001 /* RayBanCompanion */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = A1000A02300000000000A001 /* Build configuration list for PBXNativeTarget "RayBanCompanion" */;
+			buildPhases = (
+				A1000901300000000000A001 /* Sources */,
+				A1000701300000000000A001 /* Frameworks */,
+				A1000903300000000000A001 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			fileSystemSynchronizedGroups = (
+				A1000601300000000000A001 /* RayBanCompanion */,
+			);
+			name = RayBanCompanion;
+			packageProductDependencies = (
+				A1000101300000000000A001 /* MWDATCore */,
+				A1000102300000000000A001 /* MWDATCamera */,
+				A1000103300000000000A001 /* MWDATSpeech */,
+				A1000104300000000000A001 /* MWDATInputs */,
+				A1000105300000000000A001 /* MWDATMockDevice */,
+			);
+			productName = RayBanCompanion;
+			productReference = A1000501300000000000A001 /* RayBanCompanion.app */;
+			productType = "com.apple.product-type.application";
+		};
+		A1000402300000000000A001 /* RayBanCompanionTests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = A1000A03300000000000A001 /* Build configuration list for PBXNativeTarget "RayBanCompanionTests" */;
+			buildPhases = (
+				A1000902300000000000A001 /* Sources */,
+				A1000702300000000000A001 /* Frameworks */,
+				A1000904300000000000A001 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				A1000B01300000000000A001 /* PBXTargetDependency */,
+			);
+			fileSystemSynchronizedGroups = (
+				A1000602300000000000A001 /* RayBanCompanionTests */,
+			);
+			name = RayBanCompanionTests;
+			packageProductDependencies = (
+			);
+			productName = RayBanCompanionTests;
+			productReference = A1000502300000000000A001 /* RayBanCompanionTests.xctest */;
+			productType = "com.apple.product-type.bundle.unit-test";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		A1000301300000000000A001 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = 1;
+				LastSwiftUpdateCheck = 2640;
+				LastUpgradeCheck = 2640;
+				TargetAttributes = {
+					A1000401300000000000A001 = {
+						CreatedOnToolsVersion = 26.4;
+					};
+					A1000402300000000000A001 = {
+						CreatedOnToolsVersion = 26.4;
+						TestTargetID = A1000401300000000000A001;
+					};
+				};
+			};
+			buildConfigurationList = A1000A01300000000000A001 /* Build configuration list for PBXProject "RayBanCompanion" */;
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				en,
+				Base,
+			);
+			mainGroup = A1000801300000000000A001;
+			minimizedProjectReferenceProxies = 1;
+			packageReferences = (
+				A1000C01300000000000A001 /* XCRemoteSwiftPackageReference "meta-wearables-dat-ios" */,
+			);
+			preferredProjectObjectVersion = 77;
+			productRefGroup = A1000802300000000000A001 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				A1000401300000000000A001 /* RayBanCompanion */,
+				A1000402300000000000A001 /* RayBanCompanionTests */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		A1000903300000000000A001 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		A1000904300000000000A001 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		A1000901300000000000A001 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		A1000902300000000000A001 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		A1000B01300000000000A001 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = A1000401300000000000A001 /* RayBanCompanion */;
+			targetProxy = A1000201300000000000A001 /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
+
+/* Begin XCBuildConfiguration section */
+		A1000D01300000000000A001 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS = YES;
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				DEVELOPMENT_TEAM = "";
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu17;
+				GCC_DYNAMIC_NO_PIC = NO;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				GCC_PREPROCESSOR_DEFINITIONS = (
+					"DEBUG=1",
+					"$(inherited)",
+				);
+				IPHONEOS_DEPLOYMENT_TARGET = 17.2;
+				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
+				ONLY_ACTIVE_ARCH = YES;
+				SDKROOT = iphoneos;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "DEBUG $(inherited)";
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+			};
+			name = Debug;
+		};
+		A1000D02300000000000A001 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS = YES;
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				DEVELOPMENT_TEAM = "";
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu17;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.2;
+				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
+				SDKROOT = iphoneos;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				VALIDATE_PRODUCT = YES;
+			};
+			name = Release;
+		};
+		A1000D03300000000000A001 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_ENTITLEMENTS = RayBanCompanion.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = "";
+				ENABLE_PREVIEWS = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = "RayBanCompanion-Info.plist";
+				INFOPLIST_KEY_CFBundleDisplayName = "Glasses Companion";
+				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
+				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations = UIInterfaceOrientationPortrait;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				MARKETING_VERSION = 0.1;
+				META_APP_ID = 0;
+				CLIENT_TOKEN = 0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.example.rayban.companion;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SUPPORTS_MACCATALYST = NO;
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor;
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Debug;
+		};
+		A1000D04300000000000A001 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_ENTITLEMENTS = RayBanCompanion.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = "";
+				ENABLE_PREVIEWS = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = "RayBanCompanion-Info.plist";
+				INFOPLIST_KEY_CFBundleDisplayName = "Glasses Companion";
+				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
+				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations = UIInterfaceOrientationPortrait;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				MARKETING_VERSION = 0.1;
+				META_APP_ID = 0;
+				CLIENT_TOKEN = 0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.example.rayban.companion;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SUPPORTS_MACCATALYST = NO;
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor;
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Release;
+		};
+		A1000D05300000000000A001 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.2;
+				MARKETING_VERSION = 0.1;
+				PRODUCT_BUNDLE_IDENTIFIER = com.example.rayban.companion.tests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 1;
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/RayBanCompanion.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/RayBanCompanion";
+			};
+			name = Debug;
+		};
+		A1000D06300000000000A001 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.2;
+				MARKETING_VERSION = 0.1;
+				PRODUCT_BUNDLE_IDENTIFIER = com.example.rayban.companion.tests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 1;
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/RayBanCompanion.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/RayBanCompanion";
+			};
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		A1000A01300000000000A001 /* Build configuration list for PBXProject "RayBanCompanion" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				A1000D01300000000000A001 /* Debug */,
+				A1000D02300000000000A001 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		A1000A02300000000000A001 /* Build configuration list for PBXNativeTarget "RayBanCompanion" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				A1000D03300000000000A001 /* Debug */,
+				A1000D04300000000000A001 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		A1000A03300000000000A001 /* Build configuration list for PBXNativeTarget "RayBanCompanionTests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				A1000D05300000000000A001 /* Debug */,
+				A1000D06300000000000A001 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+/* End XCConfigurationList section */
+
+/* Begin XCRemoteSwiftPackageReference section */
+		A1000C01300000000000A001 /* XCRemoteSwiftPackageReference "meta-wearables-dat-ios" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/meta/meta-wearables-dat-ios";
+			requirement = {
+				kind = exactVersion;
+				version = "1.1.1";
+			};
+		};
+/* End XCRemoteSwiftPackageReference section */
+
+/* Begin XCSwiftPackageProductDependency section */
+		A1000101300000000000A001 /* MWDATCore */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = A1000C01300000000000A001 /* XCRemoteSwiftPackageReference "meta-wearables-dat-ios" */;
+			productName = MWDATCore;
+		};
+		A1000102300000000000A001 /* MWDATCamera */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = A1000C01300000000000A001 /* XCRemoteSwiftPackageReference "meta-wearables-dat-ios" */;
+			productName = MWDATCamera;
+		};
+		A1000103300000000000A001 /* MWDATSpeech */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = A1000C01300000000000A001 /* XCRemoteSwiftPackageReference "meta-wearables-dat-ios" */;
+			productName = MWDATSpeech;
+		};
+		A1000104300000000000A001 /* MWDATInputs */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = A1000C01300000000000A001 /* XCRemoteSwiftPackageReference "meta-wearables-dat-ios" */;
+			productName = MWDATInputs;
+		};
+		A1000105300000000000A001 /* MWDATMockDevice */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = A1000C01300000000000A001 /* XCRemoteSwiftPackageReference "meta-wearables-dat-ios" */;
+			productName = MWDATMockDevice;
+		};
+/* End XCSwiftPackageProductDependency section */
+	};
+	rootObject = A1000301300000000000A001 /* Project object */;
+}
