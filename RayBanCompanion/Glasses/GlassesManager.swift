@@ -277,9 +277,14 @@ final class GlassesManager {
   // MARK: High-resolution photos (experimental `Camera.photo`)
 
   private var photoContinuation: CheckedContinuation<Data?, Never>?
+  private var highResPhotoReady = false
 
   private func startHighResPhotoCapability(on camera: Camera) {
     let photo = camera.photo
+    highResPhotoReady = false
+    photo.statePublisher.listen { [weak self] state in
+      Task { @MainActor in self?.highResPhotoReady = state == .started }
+    }.store(in: streamTokens)
     photo.photoDataPublisher.listen { [weak self] data in
       let bytes = data.imageData
       Task { @MainActor in self?.resumePhoto(bytes) }
@@ -302,7 +307,7 @@ final class GlassesManager {
   /// Frames and stills compete for the sensor, so the stream is stopped for the length of the
   /// photo and started again afterwards. Recording pauses during that gap.
   private func captureHighResPhoto(_ camera: Camera) async -> Data? {
-    guard camera.photo.state == .started else {
+    guard highResPhotoReady else {
       errorMessage = "High-res photo is not ready yet; took a stream photo instead."
       return nil
     }
