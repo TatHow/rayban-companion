@@ -54,6 +54,7 @@ struct SettingsView: View {
             ForEach(AppSettings.VoiceEngine.allCases) { Text($0.label).tag($0) }
           }
           Toggle("Speak replies through glasses", isOn: $settings.speakReplies)
+          Toggle("Chimes for listening, thinking and done", isOn: $settings.playChimes)
           VStack(alignment: .leading) {
             Text("Speaking speed")
             Slider(value: $settings.speechRate, in: 0.3...0.65)
@@ -183,8 +184,17 @@ struct ProviderEditorView: View {
           Text("Comma-separated. Say one at the start of a sentence: \"ask claude\", \"hey claude\". Matching ignores case and punctuation.")
         }
 
+        Section {
+          Picker("Use the glasses camera", selection: $provider.visionMode) {
+            ForEach(VisionMode.allCases) { Text($0.label).tag($0) }
+          }
+        } header: {
+          Text("Vision")
+        } footer: {
+          Text("\"Model decides\" gives the model a take_photo tool, so it looks only when the question needs it. Local models without tool support should use \"When the question sounds visual\".")
+        }
+
         Section("Behavior") {
-          Toggle("Always send what the glasses see", isOn: $provider.attachCameraFrame)
           Stepper("Max reply tokens: \(provider.maxOutputTokens)", value: $provider.maxOutputTokens, in: 128...8192, step: 128)
           TextField("System prompt", text: $provider.systemPrompt, axis: .vertical)
             .lineLimit(3...8)
@@ -240,7 +250,7 @@ struct ProviderEditorView: View {
     do {
       let reply = try await LLMService(keyStore: store.keyStore).send(
         LLMRequest(prompt: "Say hello in five words."), to: provider)
-      testResult = "✅ \(reply)"
+      testResult = "✅ \(reply.text)"
     } catch {
       testResult = "❌ \(error.localizedDescription)"
     }

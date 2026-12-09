@@ -15,8 +15,10 @@ final class SpeechOutput: NSObject, AVSpeechSynthesizerDelegate {
   func speak(_ text: String, rate: Double, completion: @escaping () -> Void) {
     stop()
     // A2DP output sounds much better than the call-quality HFP route used while listening.
+    // No mixing options: music or podcasts pause while the assistant talks, and resume after
+    // `releaseAudio()`.
     let session = AVAudioSession.sharedInstance()
-    try? session.setCategory(.playback, mode: .spokenAudio, options: [.duckOthers])
+    try? session.setCategory(.playback, mode: .spokenAudio, options: [])
     try? session.setActive(true)
 
     let utterance = AVSpeechUtterance(string: text)
@@ -26,6 +28,11 @@ final class SpeechOutput: NSObject, AVSpeechSynthesizerDelegate {
     self.completion = completion
     isSpeaking = true
     synthesizer.speak(utterance)
+  }
+
+  /// Gives the audio route back so paused apps (music, podcasts) can resume.
+  func releaseAudio() {
+    try? AVAudioSession.sharedInstance().setActive(false, options: .notifyOthersOnDeactivation)
   }
 
   func stop() {

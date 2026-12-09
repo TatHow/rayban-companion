@@ -10,9 +10,8 @@ An iOS app for Ray-Ban Meta (Gen 2) glasses built on Meta's
   request goes to that provider; replies are spoken through the glasses. Trigger phrases,
   models, base URLs, system prompts and API keys are all editable in the app.
 
-> Not affiliated with Meta or EssilorLuxottica. The app has not been compiled in CI. It was
-> written against the SDK's published `.swiftinterface` files, so expect to fix a few small
-> compiler errors on the first Xcode build.
+> Not affiliated with Meta or EssilorLuxottica. GitHub Actions builds and tests every push and
+> publishes an IPA for sideloading as the [`latest` release](../../releases/tag/latest).
 
 ## What the SDK lets an app do (and what it doesn't)
 
@@ -43,6 +42,26 @@ where it needs approval.
   after firmware updates)
 - API keys for the cloud providers you want to use
 
+## Sideloading the IPA
+
+Each push to `main` publishes `RayBanCompanion.ipa` on the [`latest` release](../../releases/tag/latest).
+It is ad-hoc signed, so it must be re-signed with your Apple ID before it installs:
+
+1. Install [Sideloadly](https://sideloadly.io/) (Mac or Windows) or AltStore, and plug in the iPhone.
+2. Drag in `RayBanCompanion.ipa`, sign in with your Apple ID, and install. Sideloadly may need a
+   unique bundle ID; use its "Advanced options" if it asks.
+3. On the iPhone: Settings › General › VPN & Device Management › trust your Apple ID. On iOS 16+
+   also turn on Settings › Privacy & Security › Developer Mode.
+4. Turn on Developer Mode for the glasses in Meta AI (see Requirements).
+
+Limits of sideloading:
+
+- A free Apple ID expires the app after 7 days; a paid developer account lasts a year.
+- Free accounts usually can't grant **Hotspot Configuration**. Without it the glasses camera
+  stream over Wi-Fi may not start. Voice, photos over the stream, and the LLM features work
+  best with a paid account; building from Xcode with your own team is the most reliable path.
+- The SDK's `META_APP_ID` is `0` (Developer Mode). That is fine for personal use.
+
 ## Build and run
 
 1. Open `RayBanCompanion.xcodeproj`. Xcode fetches the `meta-wearables-dat-ios` package (exact
@@ -72,9 +91,30 @@ The router (`LLM/VoiceRouter.swift`) looks at the start of each utterance:
 - Without a trigger, speech is ignored unless you turn off "Only answer when a trigger phrase is
   used"; then it goes to the default assistant. Push-to-talk always falls back to the default.
 
-If the question mentions what you see ("look", "what is this", "read this", "translate this"…)
-or the assistant has "Always send what the glasses see" on, the current glasses frame goes with
-it as a JPEG. Use a vision-capable model for that.
+Each assistant has a **Vision** setting for the glasses camera:
+
+- **Model decides (photo tool)**, the default for cloud providers. The model gets a `take_photo`
+  tool and calls it only when the question needs it. The app then takes one photo and sends it
+  back as the tool result.
+- **When the question sounds visual**: a photo goes with questions that mention what you see
+  ("look", "what is this", "read this", "translate this"…). The default for local models, many of
+  which don't support tools.
+- **Every question** or **Never**.
+
+When the live preview is off, the app starts the camera just long enough to take one still and
+stops it again; these photos are not saved to the gallery. Use a vision-capable model.
+
+### Glasses session and audio
+
+An open DAT session makes the glasses' own touchpad, capture button and "Hey Meta" stop
+responding. So the app opens the session only while something needs it (preview, recording, a
+photo for a question, on-glasses speech, or the capture-button option) and closes it 10 seconds
+after the last use. **Start session** on the Glasses tab keeps it open until **End session**.
+If the capture button or on-glasses speech is on, the app connects at launch, retrying quietly a
+few times while the glasses wake up.
+
+Short chimes play when the assistant starts listening, while it thinks, and when the answer is
+ready (Settings › Voice › Chimes). Music or podcasts pause while it talks and resume afterwards.
 
 Default models (editable, checked December 2026):
 
@@ -102,15 +142,15 @@ RayBanCompanion/
   Glasses/HEVCFrameDecoder.swift  VideoToolbox decode for preview and LLM frames
   Media/MediaLibrary.swift        gallery storage, Photos export
   Media/VideoStabilizer.swift     Vision-based two-pass stabilization
-  LLM/                            providers, HTTP clients, Keychain, voice router
-  Assistant/                      speech recognition, TTS, assistant loop
+  LLM/                            providers, HTTP clients and take_photo tool loop, Keychain, voice router
+  Assistant/                      speech recognition, TTS, chimes, assistant loop
   Views/                          SwiftUI screens
 RayBanCompanionTests/             router, request/response and stabilizer tests
 ```
 
 ## Known gaps
 
-- Not compiled in CI yet: build in Xcode and fix whatever it flags first.
+- Built and unit-tested in CI only; it has not been tried on real glasses yet.
 - Background behavior: recording and hands-free listening continue in the background (HEVC
   stream + `audio` background mode). iOS or the glasses may still end the session.
 - While hands-free listening uses the Bluetooth HFP mic, other audio drops to call quality.

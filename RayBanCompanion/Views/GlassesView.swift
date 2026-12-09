@@ -48,9 +48,9 @@ struct GlassesView: View {
       case .registered:
         HStack {
           if glasses.sessionState == .started || glasses.sessionState == .paused {
-            Button("End session", role: .destructive) { glasses.endSession() }
+            Button("End session", role: .destructive) { glasses.closeSessionManually() }
           } else {
-            Button("Start session") { Task { await glasses.startSession() } }
+            Button("Start session") { Task { await glasses.openSessionManually() } }
               .disabled(!glasses.hasDevice)
           }
           Spacer()

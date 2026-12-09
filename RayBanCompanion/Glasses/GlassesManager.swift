@@ -53,6 +53,16 @@ final class GlassesManager {
   private var mockGlasses: (any MockGlasses)?
   private var streamHasAudio = false
 
+  // Session leasing. An open session makes the glasses' own touchpad, capture button and
+  // "Hey Meta" stop responding, so the session is opened only while something needs it and
+  // closed again after a short idle period.
+  /// True after the user taps "Start session": the session then stays open until "End session".
+  var keepSessionOpen = false
+  private var sessionLeases = 0
+  private var idleCloseTask: Task<Void, Never>?
+  private var snapshotContinuation: CheckedContinuation<Data?, Never>?
+  static let idleCloseDelay: Duration = .seconds(10)
+
   init(settings: AppSettings, library: MediaLibrary) {
     self.settings = settings
     self.library = library
@@ -114,6 +124,68 @@ final class GlassesManager {
       })
   }
 
+  // MARK: - Session leasing
+
+  /// Anything that keeps the session open right now.
+  private var sessionIsPinned: Bool {
+    keepSessionOpen || sessionLeases > 0 || camera != nil || speech != nil || inputs != nil || isRecording
+  }
+
+  /// Opens the session (if needed) for a short task. Always pair with `releaseSession()`.
+  func acquireSession() async -> Bool {
+    sessionLeases += 1
+    idleCloseTask?.cancel()
+    idleCloseTask = nil
+    if session == nil { await startSession() }
+    return session != nil
+  }
+
+  func releaseSession() {
+    sessionLeases = max(0, sessionLeases - 1)
+    scheduleIdleClose()
+  }
+
+  /// Closes the session after `idleCloseDelay` unless something needs it by then.
+  private func scheduleIdleClose() {
+    idleCloseTask?.cancel()
+    guard session != nil, !sessionIsPinned else { return }
+    idleCloseTask = Task { [weak self] in
+      try? await Task.sleep(for: Self.idleCloseDelay)
+      guard !Task.isCancelled, let self, !self.sessionIsPinned else { return }
+      self.endSession()
+    }
+  }
+
+  /// "Start session" button: open the session and keep it open.
+  func openSessionManually() async {
+    keepSessionOpen = true
+    await startSession()
+  }
+
+  /// "End session" button.
+  func closeSessionManually() {
+    keepSessionOpen = false
+    endSession()
+  }
+
+  /// At launch, open the session only when a feature needs it all the time (capture button or
+  /// on-glasses speech). The glasses are often still waking up, so retry quietly a few times.
+  func connectAtLaunchIfNeeded() async {
+    guard settings.useCaptureButton || settings.voiceEngine == .glasses,
+      registrationState == .registered
+    else { return }
+    for attempt in 0..<3 {
+      if attempt > 0 { try? await Task.sleep(for: .milliseconds(1500)) }
+      await startSession()
+      if session != nil {
+        errorMessage = nil
+        scheduleIdleClose()
+        return
+      }
+    }
+    errorMessage = nil  // Stay quiet; the user can start the session from the Glasses tab.
+  }
+
   // MARK: - Session
 
   /// Connects to the glasses. Camera, speech and inputs attach to this session.
@@ -161,6 +233,9 @@ final class GlassesManager {
   }
 
   func endSession() {
+    idleCloseTask?.cancel()
+    idleCloseTask = nil
+    resumeSnapshot(nil)
     stopGlassesSpeech()
     detachInputs()
     camera?.stop()
@@ -183,14 +258,19 @@ final class GlassesManager {
 
   // MARK: - Camera preview
 
-  func startPreview() async {
-    if session == nil { await startSession() }
+  /// Starts the camera stream. `forSnapshot` skips audio and high-res photos for a quick look.
+  func startPreview(forSnapshot: Bool = false) async {
+    guard await acquireSession() else {
+      releaseSession()
+      return
+    }
+    defer { releaseSession() }  // The camera itself pins the session from here on.
     guard let session, camera == nil else { return }
     guard await ensurePermission(.camera) else {
       errorMessage = "Camera access was not granted in the Meta AI app."
       return
     }
-    let wantsAudio = settings.recordGlassesAudio
+    let wantsAudio = settings.recordGlassesAudio && !forSnapshot
     var hasMic = false
     if wantsAudio { hasMic = await ensurePermission(.microphone) }
     let config = StreamConfiguration(
@@ -208,7 +288,7 @@ final class GlassesManager {
       streamTokens = ListenerTokenBag()
       sink.attach(to: newCamera.stream, bag: streamTokens, withAudio: hasMic)
       newCamera.stream.start()
-      if settings.highResPhotos { startHighResPhotoCapability(on: newCamera) }
+      if settings.highResPhotos && !forSnapshot { startHighResPhotoCapability(on: newCamera) }
     } catch {
       errorMessage = error.localizedDescription
     }
@@ -222,10 +302,49 @@ final class GlassesManager {
     camera = nil
     streamState = nil
     previewImage = nil
+    scheduleIdleClose()
   }
 
   /// JPEG of what the glasses see right now, or nil when not previewing.
   func currentFrameJPEG() -> Data? { sink.latestJPEG() }
+
+  /// One photo of what the glasses see, for a vision question. Uses the running preview when
+  /// there is one; otherwise starts the camera briefly, takes a still, and stops it again.
+  /// The photo is not saved to the media library.
+  func lookSnapshot() async -> Data? {
+    let startedHere = !isPreviewing
+    if startedHere { await startPreview(forSnapshot: true) }
+    guard let camera else { return nil }
+
+    // Wait for frames, then give auto-exposure a moment to settle.
+    for _ in 0..<100 where streamState != .streaming {
+      try? await Task.sleep(for: .milliseconds(50))
+    }
+    if startedHere { try? await Task.sleep(for: .milliseconds(700)) }
+
+    var data: Data?
+    if streamState == .streaming, snapshotContinuation == nil {
+      data = await withCheckedContinuation { continuation in
+        snapshotContinuation = continuation
+        if !camera.stream.capturePhoto(format: .jpeg) {
+          resumeSnapshot(nil)
+          return
+        }
+        Task { [weak self] in
+          try? await Task.sleep(for: .seconds(4))
+          self?.resumeSnapshot(nil)
+        }
+      }
+    }
+    if data == nil { data = currentFrameJPEG() }
+    if startedHere { await stopPreview() }
+    return data
+  }
+
+  private func resumeSnapshot(_ data: Data?) {
+    snapshotContinuation?.resume(returning: data)
+    snapshotContinuation = nil
+  }
 
   private func resolution(for quality: AppSettings.StreamQuality) -> StreamingResolution {
     switch quality {
@@ -372,6 +491,7 @@ final class GlassesManager {
     recordingStartedAt = nil
     await sink.recorder.stop()
     statusMessage = "Video saved"
+    scheduleIdleClose()
   }
 
   func toggleRecording() async {
@@ -452,6 +572,7 @@ final class GlassesManager {
     speech.stop()
     try? session?.removeSpeech()
     self.speech = nil
+    scheduleIdleClose()
   }
 
   // MARK: - Mock glasses (for the Simulator)
@@ -483,7 +604,14 @@ final class GlassesManager {
       Task { @MainActor in self?.streamState = state }
     }
     sink.onPhoto = { [weak self] data in
-      Task { @MainActor in await self?.savePhoto(data, source: .stream) }
+      Task { @MainActor in
+        guard let self else { return }
+        if self.snapshotContinuation != nil {
+          self.resumeSnapshot(data)  // A look for the assistant; not saved.
+        } else {
+          await self.savePhoto(data, source: .stream)
+        }
+      }
     }
     sink.onError = { [weak self] message in
       Task { @MainActor in self?.errorMessage = message }

@@ -46,6 +46,28 @@ enum LLMProviderKind: String, Codable, CaseIterable, Identifiable, Sendable {
   var needsAPIKey: Bool { self != .openAICompatible }
 }
 
+/// When the glasses camera is used for a question.
+enum VisionMode: String, Codable, CaseIterable, Identifiable, Sendable {
+  /// The model gets a "take_photo" tool and decides for itself when it needs to look.
+  case tool
+  /// A photo is taken when the question sounds visual ("what is this", "read this"...).
+  case keywords
+  /// Every question includes a photo.
+  case always
+  /// Never use the camera.
+  case never
+
+  var id: String { rawValue }
+  var label: String {
+    switch self {
+    case .tool: "Model decides (photo tool)"
+    case .keywords: "When the question sounds visual"
+    case .always: "Every question"
+    case .never: "Never"
+    }
+  }
+}
+
 /// One configured assistant. API keys live in the Keychain, keyed by `id`, never in this struct.
 struct LLMProvider: Codable, Identifiable, Hashable, Sendable {
   var id: UUID = UUID()
@@ -56,16 +78,49 @@ struct LLMProvider: Codable, Identifiable, Hashable, Sendable {
   /// Phrases that route a spoken request here, for example "ask claude" or "hey claude".
   var triggerPhrases: [String]
   var systemPrompt: String = LLMProvider.defaultSystemPrompt
-  /// Attach the latest glasses camera frame to each request (needs a vision model).
-  var attachCameraFrame: Bool = false
+  /// How the glasses camera is used. Needs a vision-capable model; `.tool` also needs tool calling.
+  var visionMode: VisionMode = .tool
   var maxOutputTokens: Int = 1024
   var isEnabled: Bool = true
 
   static let defaultSystemPrompt = """
     You are a voice assistant heard through smart glasses. Answer in one to three short spoken \
     sentences. Do not use markdown, lists, or emoji. If an image is attached, it is what the \
-    wearer is looking at right now.
+    wearer is looking at right now. When a question depends on what the wearer can see and you \
+    have a take_photo tool, call it instead of guessing.
     """
+
+  init(
+    id: UUID = UUID(), name: String, kind: LLMProviderKind, baseURL: String, model: String,
+    triggerPhrases: [String], systemPrompt: String = LLMProvider.defaultSystemPrompt,
+    visionMode: VisionMode = .tool, maxOutputTokens: Int = 1024, isEnabled: Bool = true
+  ) {
+    self.id = id
+    self.name = name
+    self.kind = kind
+    self.baseURL = baseURL
+    self.model = model
+    self.triggerPhrases = triggerPhrases
+    self.systemPrompt = systemPrompt
+    self.visionMode = visionMode
+    self.maxOutputTokens = maxOutputTokens
+    self.isEnabled = isEnabled
+  }
+
+  // Tolerant decoding, so settings saved by older versions still load.
+  init(from decoder: Decoder) throws {
+    let c = try decoder.container(keyedBy: CodingKeys.self)
+    id = try c.decodeIfPresent(UUID.self, forKey: .id) ?? UUID()
+    name = try c.decode(String.self, forKey: .name)
+    kind = try c.decode(LLMProviderKind.self, forKey: .kind)
+    baseURL = try c.decode(String.self, forKey: .baseURL)
+    model = try c.decode(String.self, forKey: .model)
+    triggerPhrases = try c.decodeIfPresent([String].self, forKey: .triggerPhrases) ?? []
+    systemPrompt = try c.decodeIfPresent(String.self, forKey: .systemPrompt) ?? Self.defaultSystemPrompt
+    visionMode = try c.decodeIfPresent(VisionMode.self, forKey: .visionMode) ?? .tool
+    maxOutputTokens = try c.decodeIfPresent(Int.self, forKey: .maxOutputTokens) ?? 1024
+    isEnabled = try c.decodeIfPresent(Bool.self, forKey: .isEnabled) ?? true
+  }
 
   static let defaults: [LLMProvider] = [
     LLMProvider(
@@ -80,7 +135,7 @@ struct LLMProvider: Codable, Identifiable, Hashable, Sendable {
     LLMProvider(
       name: "Local", kind: .openAICompatible, baseURL: LLMProviderKind.openAICompatible.defaultBaseURL,
       model: "llama3.2-vision", triggerPhrases: ["ask local", "ask llama", "ask ollama"],
-      isEnabled: false),
+      visionMode: .keywords, isEnabled: false),
   ]
 }
 

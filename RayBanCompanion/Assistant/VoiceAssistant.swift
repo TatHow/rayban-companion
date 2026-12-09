@@ -32,6 +32,7 @@ final class VoiceAssistant {
   private let service: LLMService
   private let listener = PhoneSpeechListener()
   private let output = SpeechOutput()
+  private let chimes = Chimes()
   private var history: [UUID: [LLMTurn]] = [:]
   private var stopListeningAfterPushToTalk = false
 
@@ -66,8 +67,8 @@ final class VoiceAssistant {
     errorMessage = nil
     if on {
       if settings.voiceEngine == .glasses {
-        await glasses.startSession()
-        await glasses.startGlassesSpeech()
+        if await glasses.acquireSession() { await glasses.startGlassesSpeech() }
+        glasses.releaseSession()  // Speech now keeps the session open.
       } else {
         guard await PhoneSpeechListener.requestAuthorization() else {
           errorMessage = PhoneSpeechListener.ListenerError.notAuthorized.localizedDescription
@@ -81,6 +82,7 @@ final class VoiceAssistant {
         }
       }
       isHandsFree = true
+      chime(.listen)
     } else {
       listener.stop()
       glasses.stopGlassesSpeech()
@@ -95,7 +97,7 @@ final class VoiceAssistant {
   func startPushToTalk() {
     Task {
       stopListeningAfterPushToTalk = !isHandsFree
-      if !isHandsFree { await setHandsFree(true) }
+      if isHandsFree { chime(.listen) } else { await setHandsFree(true) }
       isPushToTalk = isHandsFree
     }
   }
@@ -125,21 +127,34 @@ final class VoiceAssistant {
 
   /// Sends a question to a provider. Also used by the text box in the Assistant tab.
   func ask(_ question: String, provider: LLMProvider) async {
-    let lowered = question.lowercased()
-    let wantsImage = provider.attachCameraFrame || Self.visualCues.contains { lowered.contains($0) }
-    let image = wantsImage ? glasses.currentFrameJPEG() : nil
     let previous = settings.keepConversationContext ? Array((history[provider.id] ?? []).suffix(10)) : []
-
-    var exchange = Exchange(
-      providerName: provider.name, question: question, includedImage: image != nil)
+    var exchange = Exchange(providerName: provider.name, question: question, includedImage: false)
     log.insert(exchange, at: 0)
     isThinking = true
+    chime(.think)
     defer { isThinking = false }
 
+    var image: Data?
+    var takePhoto: (() async -> Data?)?
+    switch provider.visionMode {
+    case .always:
+      image = await glasses.lookSnapshot()
+    case .keywords:
+      if Self.soundsVisual(question) { image = await glasses.lookSnapshot() }
+    case .tool:
+      takePhoto = { [weak self] in await self?.glasses.lookSnapshot() }
+    case .never:
+      break
+    }
+
     do {
-      let answer = try await service.send(
-        LLMRequest(prompt: question, imageJPEG: image, history: previous), to: provider)
+      let reply = try await service.send(
+        LLMRequest(prompt: question, imageJPEG: image, history: previous), to: provider,
+        takePhoto: takePhoto)
+      let answer = reply.text
       exchange.answer = answer
+      exchange.includedImage = reply.usedPhoto
+      chime(.done)
       history[provider.id, default: []] += [
         LLMTurn(role: .user, text: question), LLMTurn(role: .assistant, text: answer),
       ]
@@ -150,6 +165,11 @@ final class VoiceAssistant {
       update(exchange)
       say("Sorry, \(provider.name) had a problem. \(error.localizedDescription)")
     }
+  }
+
+  static func soundsVisual(_ question: String) -> Bool {
+    let lowered = question.lowercased()
+    return visualCues.contains { lowered.contains($0) }
   }
 
   func clearConversation() {
@@ -173,8 +193,14 @@ final class VoiceAssistant {
       self.isSpeaking = false
       if resumeListening, self.isHandsFree {
         try? self.listener.start()
+      } else {
+        self.output.releaseAudio()  // Let music or podcasts resume.
       }
     }
+  }
+
+  private func chime(_ kind: Chimes.Kind) {
+    if settings.playChimes { chimes.play(kind) }
   }
 
   func stopSpeaking() { output.stop() }

@@ -6,6 +6,9 @@ on:
   pull_request:
   workflow_dispatch:
 
+permissions:
+  contents: write  # publish the IPA as the "latest" release
+
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
@@ -41,16 +44,35 @@ jobs:
             | tee build.log | grep -E "error:|warning: .*(isolat|Sendable)|BUILD (SUCCEEDED|FAILED)" || true
           grep -q "BUILD SUCCEEDED" build.log
 
-      - name: Build (iOS device, unsigned)
+      - name: Build (iOS device, Release, unsigned)
         run: |
           set -o pipefail
           xcodebuild build \
             -project RayBanCompanion.xcodeproj \
             -scheme RayBanCompanion \
+            -configuration Release \
             -destination 'generic/platform=iOS' \
+            -derivedDataPath build \
             CODE_SIGNING_ALLOWED=NO \
             | tee device.log | grep -E "error:|BUILD (SUCCEEDED|FAILED)" || true
           grep -q "BUILD SUCCEEDED" device.log
+
+      - name: Package IPA for sideloading
+        run: |
+          set -euo pipefail
+          APP=build/Build/Products/Release-iphoneos/RayBanCompanion.app
+          test -d "$APP"
+          rm -rf Payload && mkdir Payload && cp -R "$APP" Payload/
+          # Ad-hoc sign with the app's entitlements so sideloading tools (Sideloadly, AltStore)
+          # carry them over when they re-sign with your Apple ID.
+          if [ -d Payload/RayBanCompanion.app/Frameworks ]; then
+            find Payload/RayBanCompanion.app/Frameworks -maxdepth 1 \( -name "*.framework" -o -name "*.dylib" \) \
+              -exec codesign --force --sign - {} \;
+          fi
+          codesign --force --sign - --entitlements RayBanCompanion.entitlements Payload/RayBanCompanion.app
+          codesign -d --entitlements - Payload/RayBanCompanion.app || true
+          zip -qry RayBanCompanion.ipa Payload
+          ls -lh RayBanCompanion.ipa
 
       - name: Unit tests
         run: |
@@ -63,6 +85,19 @@ jobs:
             CODE_SIGNING_ALLOWED=NO \
             | tee test.log | grep -E "error:|Test Case .* failed|Executed|TEST (SUCCEEDED|FAILED)" || true
           grep -q "TEST SUCCEEDED" test.log
+
+      - name: Publish IPA as the "latest" release
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh release delete latest --yes --cleanup-tag || true
+          gh release create latest RayBanCompanion.ipa \
+            --target "$GITHUB_SHA" \
+            --title "Latest build ($(git rev-parse --short HEAD))" \
+            --notes "Unsigned (ad-hoc) build of $(git rev-parse --short HEAD) for sideloading. Re-sign it with Sideloadly or AltStore using your Apple ID. See the README section \"Sideloading the IPA\"." \
+            --prerelease
 
       - name: Upload logs
         if: always()

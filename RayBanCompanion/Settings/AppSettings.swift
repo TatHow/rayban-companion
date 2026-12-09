@@ -64,6 +64,8 @@ final class AppSettings {
   var speakReplies: Bool = true { didSet { save() } }
   var speechRate: Double = 0.5 { didSet { save() } }
   var keepConversationContext: Bool = true { didSet { save() } }
+  /// Short tones for listening, thinking and done.
+  var playChimes: Bool = true { didSet { save() } }
 
   // Development
   var useMockGlasses: Bool = false { didSet { save() } }
@@ -89,6 +91,7 @@ final class AppSettings {
     var speechRate: Double
     var keepConversationContext: Bool
     var useMockGlasses: Bool
+    var playChimes: Bool?  // Optional so settings saved by older builds still load.
   }
 
   init(defaults: UserDefaults = .standard) {
@@ -113,6 +116,7 @@ final class AppSettings {
     speechRate = s.speechRate
     keepConversationContext = s.keepConversationContext
     useMockGlasses = s.useMockGlasses
+    playChimes = s.playChimes ?? true
     loading = false
   }
 
@@ -125,7 +129,8 @@ final class AppSettings {
       stabilizationSmoothing: stabilizationSmoothing, highResPhotos: highResPhotos,
       useCaptureButton: useCaptureButton, autoSaveToPhotos: autoSaveToPhotos,
       voiceEngine: voiceEngine, speakReplies: speakReplies, speechRate: speechRate,
-      keepConversationContext: keepConversationContext, useMockGlasses: useMockGlasses)
+      keepConversationContext: keepConversationContext, useMockGlasses: useMockGlasses,
+      playChimes: playChimes)
     if let data = try? JSONEncoder().encode(s) { defaults.set(data, forKey: Self.storageKey) }
   }
 }

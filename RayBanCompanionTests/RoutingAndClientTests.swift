@@ -122,6 +122,71 @@ final class LLMClientTests: XCTestCase {
     let refusal = #"{"content":[],"stop_reason":"refusal","stop_details":{"category":"cyber"}}"#
     XCTAssertThrowsError(try LLMResponseParser.parse(Data(refusal.utf8), kind: .anthropic))
   }
+
+  // MARK: take_photo tool
+
+  func testPhotoToolOfferedOnlyWhenAsked() {
+    let request = LLMRequest(prompt: "what is this")
+    for kind in LLMProviderKind.allCases {
+      XCTAssertNil(LLMRequestBuilder.body(for: request, provider: provider(kind), withPhotoTool: false)["tools"])
+      XCTAssertNotNil(LLMRequestBuilder.body(for: request, provider: provider(kind), withPhotoTool: true)["tools"])
+    }
+  }
+
+  func testPhotoToolCallParsing() throws {
+    let anthropic = #"{"content":[{"type":"thinking","thinking":"","signature":"s"},{"type":"tool_use","id":"toolu_1","name":"take_photo","input":{}}],"stop_reason":"tool_use"}"#
+    let a = try XCTUnwrap(LLMResponseParser.photoToolCall(Data(anthropic.utf8), kind: .anthropic))
+    XCTAssertEqual(a.id, "toolu_1")
+    XCTAssertEqual((a.echo as? [[String: Any]])?.count, 2)
+
+    let openAI = #"{"output":[{"type":"reasoning","id":"r1"},{"type":"function_call","call_id":"call_9","name":"take_photo","arguments":"{}"}]}"#
+    XCTAssertEqual(try LLMResponseParser.photoToolCall(Data(openAI.utf8), kind: .openAI)?.id, "call_9")
+
+    let gemini = #"{"candidates":[{"content":{"role":"model","parts":[{"functionCall":{"name":"take_photo","args":{}},"thoughtSignature":"sig"}]}}]}"#
+    let g = try XCTUnwrap(LLMResponseParser.photoToolCall(Data(gemini.utf8), kind: .gemini))
+    XCTAssertEqual(g.id, "take_photo")
+
+    let chat = #"{"choices":[{"message":{"role":"assistant","content":null,"tool_calls":[{"id":"c1","type":"function","function":{"name":"take_photo","arguments":"{}"}}]}}]}"#
+    XCTAssertEqual(try LLMResponseParser.photoToolCall(Data(chat.utf8), kind: .openAICompatible)?.id, "c1")
+
+    let plain = #"{"content":[{"type":"text","text":"Hi"}],"stop_reason":"end_turn"}"#
+    XCTAssertNil(try LLMResponseParser.photoToolCall(Data(plain.utf8), kind: .anthropic))
+  }
+
+  func testAppendPhotoResultAnthropic() throws {
+    var body = LLMRequestBuilder.body(
+      for: LLMRequest(prompt: "what is this"), provider: provider(.anthropic), withPhotoTool: true)
+    let echo: [[String: Any]] = [["type": "tool_use", "id": "toolu_1", "name": "take_photo", "input": [String: Any]()]]
+    LLMRequestBuilder.appendPhotoResult(
+      Data([9, 9]), for: PhotoToolCall(id: "toolu_1", echo: echo), to: &body, kind: .anthropic)
+    let messages = try XCTUnwrap(body["messages"] as? [[String: Any]])
+    XCTAssertEqual(messages.count, 3)
+    XCTAssertEqual(messages[1]["role"] as? String, "assistant")
+    let result = try XCTUnwrap((messages[2]["content"] as? [[String: Any]])?.first)
+    XCTAssertEqual(result["type"] as? String, "tool_result")
+    XCTAssertEqual(result["tool_use_id"] as? String, "toolu_1")
+    XCTAssertEqual((result["content"] as? [[String: Any]])?.first?["type"] as? String, "image")
+    XCTAssertNoThrow(try JSONSerialization.data(withJSONObject: body))
+  }
+
+  func testAppendPhotoResultWithoutPhoto() throws {
+    for kind in LLMProviderKind.allCases {
+      var body = LLMRequestBuilder.body(
+        for: LLMRequest(prompt: "what is this"), provider: provider(kind), withPhotoTool: true)
+      let echo: Any = kind == .anthropic || kind == .openAI ? [[String: Any]]() : ["role": "model", "parts": [[String: Any]]()]
+      LLMRequestBuilder.appendPhotoResult(nil, for: PhotoToolCall(id: "x", echo: echo), to: &body, kind: kind)
+      let text = String(decoding: try JSONSerialization.data(withJSONObject: body), as: UTF8.self)
+      XCTAssertTrue(text.contains("No photo available"), "\(kind)")
+    }
+  }
+}
+
+final class ChimeTests: XCTestCase {
+  func testWavHeader() {
+    let data = Chimes.wav(notes: [440, 880])
+    XCTAssertEqual(String(decoding: data.prefix(4), as: UTF8.self), "RIFF")
+    XCTAssertEqual(data.count, 44 + 2 * 2 * Int(22_050 * 0.09))
+  }
 }
 
 final class StabilizerMathTests: XCTestCase {

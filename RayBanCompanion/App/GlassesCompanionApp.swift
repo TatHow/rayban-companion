@@ -16,6 +16,8 @@ final class AppServices {
     glasses = GlassesManager(settings: settings, library: library)
     providers = ProviderStore()
     assistant = VoiceAssistant(store: providers, settings: settings, glasses: glasses)
+    let glasses = self.glasses
+    Task { await glasses.connectAtLaunchIfNeeded() }
   }
 }
 
